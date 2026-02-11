@@ -1,0 +1,209 @@
+@baseUrl = {{$dotenv API_URL}}
+
+### ---------------------------------------------------
+### Public Endpoints
+### ---------------------------------------------------
+
+### Register User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "first_name": "Alaa",
+  "last_name": "Barazi",
+  "email": "alaabarazi@gmail.com",
+  "password": "my-password-is-secure"
+}
+
+### Get all products
+GET {{baseUrl}}/products
+
+### Get all categories
+GET {{baseUrl}}/categories
+
+### Get category by id
+GET {{baseUrl}}/categories/1
+### ---------------------------------------------------
+### Endpoints Modified to require Authorization (See Optional Auth Section Below)
+### ---------------------------------------------------
+
+# ### Place an order (overriden later requier autherization)
+# POST {{baseUrl}}/orders
+# Content-Type: application/json
+
+# {
+#   "user_id": 1,
+#   "product_id": 1,
+#   "quantity": 2
+# }
+
+# ### Get User Statistics
+# GET {{baseUrl}}/statistics/users
+
+# ### Get Product Statistics
+# GET {{baseUrl}}/statistics/products
+
+# ### Create category
+# POST {{baseUrl}}/categories
+# Content-Type: application/json
+
+# {
+#   "name": "Gloves"
+# }
+
+### ---------------------------------------------------
+### Assignment 5 Optional Auth
+### ---------------------------------------------------
+
+
+### Login (Get Token)
+# @name loginAlaa
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "alaabarazi@gmail.com",
+  "password": "my-password-is-secure"
+}
+
+### Place Order (Protected)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{loginAlaa.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 2
+}
+
+### Get My Orders (Protected)
+GET {{baseUrl}}/orders
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+
+### ---------------------------------------------------
+### Admin Features & RBAC
+### ---------------------------------------------------
+
+### 1.Register Admin User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "first_name": "Super",
+  "last_name": "Admin",
+  "email": "admin@store.com",
+  "password": "adminpassword"
+}
+
+# use DBgate to update the role of the admin user
+# 2. UPDATE customers SET role = 'admin' WHERE email = 'admin@store.com';
+
+### Admin Login (Get Admin Token)
+# @name loginAdmin
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "admin@store.com",
+  "password": "adminpassword"
+}
+
+### Register Regular User (Non-Admin)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "first_name": "Regular",
+  "last_name": "User",
+  "email": "regular@store.com",
+  "password": "userpassword"
+}
+
+### Regular User Login (Get Regular Token)
+# @name loginUser
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "regular@store.com",
+  "password": "userpassword"
+}
+
+### 6. RBAC Test: Regular User tries Admin Action (Should Fail 403)
+# 1. Login as Regular User above.
+# 2. Paste Regular User Token below.
+POST {{baseUrl}}/categories
+Authorization: Bearer {{loginUser.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "name": "Hacked Category"
+}
+
+### 7. Admin Action: Create Category (Should Succeed)
+# 1. Login as Admin User above.
+# 2. Paste Admin Token below.
+POST {{baseUrl}}/categories
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "name": "Socks"
+}
+
+### Admin: Get User Stats (Protected)
+GET {{baseUrl}}/statistics/users
+Authorization: Bearer {{loginAlaa.response.body.access_token}}
+
+### Admin: Get Product Stats (Protected)
+GET {{baseUrl}}/statistics/products
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Admin: Delete User (Protected)
+# Replace 100 with an actual user ID you want to delete (e.g., create a dummy user first)
+DELETE {{baseUrl}}/users/5
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### ---------------------------------------------------
+### Admin CRUD (Products & Categories)
+### ---------------------------------------------------
+
+### Admin: Update Category
+PUT {{baseUrl}}/categories/1
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "name": "Updated T-Shirts"
+}
+
+### Admin: Delete Category
+DELETE {{baseUrl}}/categories/12
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Admin: Create Product
+POST {{baseUrl}}/products
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "category_id": 1,
+  "name": "White Jeans",
+  "price": 49.99,
+  "stock": 50
+}
+
+### Admin: Update Product
+PUT {{baseUrl}}/products/1
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "price": 25.00,
+  "stock": 150
+}
+
+### Admin: Delete Product
+DELETE {{baseUrl}}/products/30
+Authorization: Bearer {{loginAdmin.response.body.access_token}}

@@ -50,9 +50,31 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS stock INT NOT NULL;
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS first_name VARCHAR NOT NULL;
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS last_name VARCHAR NOT NULL;
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS email VARCHAR UNIQUE NOT NULL;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash VARCHAR;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS role VARCHAR DEFAULT 'customer';
 
 -- Orders
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_date DATE DEFAULT CURRENT_DATE;
 
 -- Order Items
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS quantity INT NOT NULL;
+
+-- ============================
+-- Add Unique Constraints
+-- ============================
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'categories_name_key') THEN
+        ALTER TABLE categories ADD CONSTRAINT categories_name_key UNIQUE (name);
+    END IF;
+END;
+$$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_name_key') THEN
+        ALTER TABLE products ADD CONSTRAINT products_name_key UNIQUE (name);
+    END IF;
+END;
+$$;
